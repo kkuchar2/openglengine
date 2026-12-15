@@ -85,6 +85,15 @@ ctest --preset release
 ./build/release/sandbox/sandbox
 ```
 
+Or use the helper script, which builds incrementally and launches the sandbox:
+
+```sh
+./run.sh        # build if needed, then run
+./run.sh -n     # run the last build without building
+./run.sh -d -t  # debug build, run tests first
+./run.sh -h     # all options
+```
+
 Use the `debug` presets for a debug build (enables the OpenGL debug context). CMake options:
 
 | Option | Default | Description |
