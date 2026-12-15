@@ -18,12 +18,12 @@ std::shared_ptr<Scene> baseEngineScene() {
     skyboxMeshRenderer->enableBoundingBox = false;
     skyboxMeshRenderer->shaderType = TEXTURE_CUBE;
     skyboxMeshRenderer->paths = {
-            "../resources/textures/skybox/right.jpg",
-            "../resources/textures/skybox/left.jpg",
-            "../resources/textures/skybox/top.jpg",
-            "../resources/textures/skybox/bottom.jpg",
-            "../resources/textures/skybox/front.jpg",
-            "../resources/textures/skybox/back.jpg"
+            "resources/textures/skybox/right.jpg",
+            "resources/textures/skybox/left.jpg",
+            "resources/textures/skybox/top.jpg",
+            "resources/textures/skybox/bottom.jpg",
+            "resources/textures/skybox/front.jpg",
+            "resources/textures/skybox/back.jpg"
     };
 
     std::shared_ptr<GameObject> skyBoxObject = std::make_shared<GameObject>();
@@ -36,7 +36,7 @@ std::shared_ptr<Scene> baseEngineScene() {
 
     std::shared_ptr<MeshRenderer> gridQuadRenderer = std::make_shared<MeshRenderer>();
     gridQuadRenderer->shaderType = GRID;
-    gridQuadRenderer->texture = "../resources/textures/texture_white.bmp";
+    gridQuadRenderer->texture = "resources/textures/texture_white.bmp";
     gridQuadRenderer->enableBoundingBox = true;
     gridQuadRenderer->frustumCulling = false;
 

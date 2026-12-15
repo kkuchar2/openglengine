@@ -1,12 +1,10 @@
 #pragma once
 
-#define GLFW_INCLUDE_NONE
-
 #include <GLFW/glfw3.h>
 #include <cstdlib>
 #include <functional>
-#include <glm/glm/glm.hpp>
-#include <glad.h>
+#include <glm/glm.hpp>
+#include <glad/glad.h>
 
 
 #include <Rose/Observer.h>

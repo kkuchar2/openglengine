@@ -23,7 +23,7 @@ class ShaderPool
         }
 
         static std::shared_ptr<Shader> loadShader(const std::string & vertex, const std::string & fragment) {
-            std::string shadersDir = "../resources/shaders/";
+            std::string shadersDir = "resources/shaders/";
 
             std::string vPath = shadersDir + vertex;
             std::string fPath = shadersDir + fragment;
@@ -55,5 +55,6 @@ class ShaderPool
                 case TEXTURE_CUBE: return textureCubeShader;
                 case MANDELBROT: return mandelbrotShader;
             }
+            return nullptr;
         }
 };

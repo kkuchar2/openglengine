@@ -36,6 +36,7 @@ std::shared_ptr<GameObject> GameObjectFactory::point(
 
     obj->addComponent(mesh);
     obj->addComponent(meshRenderer);
+    return obj;
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::quad(
@@ -81,7 +82,7 @@ std::shared_ptr<GameObject> GameObjectFactory::bunny(
         const glm::vec3 & scale,
         const glm::vec4 & color) {
 
-    return GameObjectFactory::model("../resources/models/bunny.obj", position,rotation, scale, color);
+    return GameObjectFactory::model("resources/models/bunny.obj", position,rotation, scale, color);
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::sphere(
@@ -90,7 +91,7 @@ std::shared_ptr<GameObject> GameObjectFactory::sphere(
         const glm::vec3 & scale,
         const glm::vec4 & color) {
 
-    return GameObjectFactory::model("../resources/models/sphere.obj", position,rotation, scale, color);
+    return GameObjectFactory::model("resources/models/sphere.obj", position,rotation, scale, color);
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::suzanne(
@@ -99,7 +100,7 @@ std::shared_ptr<GameObject> GameObjectFactory::suzanne(
         const glm::vec3 & scale,
         const glm::vec4 & color) {
 
-    return GameObjectFactory::model("../resources/models/suzanne.obj", position,rotation, scale, color);
+    return GameObjectFactory::model("resources/models/suzanne.obj", position,rotation, scale, color);
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::teapot(
@@ -108,7 +109,7 @@ std::shared_ptr<GameObject> GameObjectFactory::teapot(
         const glm::vec3 & scale,
         const glm::vec4 & color) {
 
-    return GameObjectFactory::model("../resources/models/teapot.obj", position,rotation, scale, color);
+    return GameObjectFactory::model("resources/models/teapot.obj", position,rotation, scale, color);
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::cone(
@@ -117,7 +118,7 @@ std::shared_ptr<GameObject> GameObjectFactory::cone(
         const glm::vec3 & scale,
         const glm::vec4 & color) {
 
-    return GameObjectFactory::model("../resources/models/cone.obj", position,rotation, scale, color);
+    return GameObjectFactory::model("resources/models/cone.obj", position,rotation, scale, color);
 }
 
 std::shared_ptr<GameObject> GameObjectFactory::surface(

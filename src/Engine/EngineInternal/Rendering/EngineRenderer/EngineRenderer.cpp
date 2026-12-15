@@ -39,7 +39,7 @@ void EngineRenderer::testFrustrum(const std::shared_ptr<RenderInfo> & info) {
 
     info->renderer->usedMeshIndexes.clear();
 
-    for (int i = 0; i < info->objects.size(); i++) {
+    for (int i = 0; i < static_cast<int>(info->objects.size()); i++) {
         if (info->renderer->frustumCulling) {
             if (perspectiveCameras[0]->testFrustum(info->objects[i])) {
                 info->renderer->usedMeshIndexes.push_back(i);
@@ -159,6 +159,7 @@ std::shared_ptr<BaseCamera> EngineRenderer::getCamera(const Projection & project
         case ORTOGRAPHIC:
             return ortographicCamera;
     }
+    return nullptr;
 }
 
 void EngineRenderer::setBoundingBoxesEnabled(const bool & enabled) {

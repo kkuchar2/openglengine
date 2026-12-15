@@ -25,7 +25,7 @@ class Surface : public Mesh {
             float step_x = (scale * (x_right - x_left)) / cols;
             float step_z = (scale * (z_bottom - z_top)) / cols;
 
-            for (unsigned int vertexId = 0; vertexId < verticesSize; vertexId++) {
+            for (unsigned int vertexId = 0; vertexId < static_cast<unsigned int>(verticesSize); vertexId++) {
 
                 int row = static_cast<int>(floor(vertexId / cols));
                 int col = vertexId % cols;

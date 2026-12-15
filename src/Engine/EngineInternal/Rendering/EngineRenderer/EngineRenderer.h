@@ -1,6 +1,6 @@
 #pragma once
 
-#include <glad.h>
+#include <glad/glad.h>
 
 #include <Rendering/Camera/OrtographicCamera/OrtographicCamera.h>
 #include <Rendering/Camera/PerspectiveCamera/PerspectiveCamera.h>

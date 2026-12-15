@@ -1,9 +1,17 @@
-.idea
-opengl*
-Makefile
-cmake_install.cmake
-CMakeFiles
-CMakeCache.txt
-build
-cmake-build-debug
-cmake-build-release
+# Build output
+/build*/
+/cmake-build-*/
+/out/
+
+# IDEs
+.idea/
+.vs/
+.vscode/
+*.user
+
+# Tooling
+compile_commands.json
+.cache/
+
+# ImGui layout
+imgui.ini

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Components/MeshComponent/MeshComponent.h>
-#include <glm/glm/glm.hpp>
+#include <glm/glm.hpp>
 
 class LineMeshComponent : public MeshComponent {
 

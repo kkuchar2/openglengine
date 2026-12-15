@@ -6,7 +6,7 @@
 #include <map>
 #include <thread>
 #include <limits>
-#include <tinyobj/tiny_obj_loader.h>
+#include <tiny_obj_loader.h>
 
 #include <Engine/EngineInternal/Rendering/Projection.h>
 

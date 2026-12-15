@@ -158,30 +158,19 @@ void Editor::ToggleButton(const char * str_id, const std::shared_ptr<Observable<
                                col_circle, 24);
 }
 
-void Editor::on_scene_left_resize(ImGuiSizeCallbackData * data) {
-    static_cast<Editor *>(data->UserData)->OnSceneLeftResize(data->CurrentSize);
-}
-
-void Editor::on_scene_right_resize(ImGuiSizeCallbackData * data) {
-    static_cast<Editor *>(data->UserData)->OnSceneRightResize(data->CurrentSize);
-}
-
-void Editor::OnSceneLeftResize(const ImVec2 & size) {
-    sceneLeftSizeProperty->setValue(glm::vec2(size.x, size.y));
-}
-
-void Editor::OnSceneRightResize(const ImVec2 & size) {
-    sceneRightSizeProperty->setValue(glm::vec2(size.x, size.y));
-}
-
 void Editor::renderSceneWindow(const std::string & name, float texWidth, float texHeight, GLuint texture,
-                               ImGuiSizeCallback callback) {
-    ImGui::SetNextWindowSizeConstraints({ texWidth, texHeight }, { 10000.0, 10000.0 }, callback, this);
-
+                               const std::shared_ptr<Observable<glm::vec2>> & sizeProperty) {
     ImGui::Begin(name.c_str());
 
+    // Docked windows ignore size-constraint callbacks, so track the available
+    // area every frame and let the renderer resize its framebuffer on change.
+    const ImVec2 avail = ImGui::GetContentRegionAvail();
+    if (avail.x >= 1.0f && avail.y >= 1.0f && (avail.x != texWidth || avail.y != texHeight)) {
+        sizeProperty->setValue(glm::vec2(avail.x, avail.y));
+    }
+
     ImGui::GetWindowDrawList()->AddImage(
-            reinterpret_cast<ImTextureID>(texture),
+            static_cast<ImTextureID>(texture),
             ImVec2(ImGui::GetCursorScreenPos()),
             ImVec2(ImGui::GetCursorScreenPos().x + texWidth,
                    ImGui::GetCursorScreenPos().y + texHeight), ImVec2(0, 1), ImVec2(1, 0));
@@ -199,8 +188,8 @@ void Editor::renderFrame(std::shared_ptr<Window> & window, double widths[], doub
 
     Editor::DockSpaceBegin();
 
-    Editor::renderSceneWindow("Scene1", widths[0], heights[0], textures[0], Editor::on_scene_left_resize);
-    Editor::renderSceneWindow("Scene2", widths[1], heights[1], textures[1], Editor::on_scene_right_resize);
+    Editor::renderSceneWindow("Scene1", widths[0], heights[0], textures[0], sceneLeftSizeProperty);
+    Editor::renderSceneWindow("Scene2", widths[1], heights[1], textures[1], sceneRightSizeProperty);
     Editor::renderSettingsWindow();
 
     Editor::DockSpaceEnd();

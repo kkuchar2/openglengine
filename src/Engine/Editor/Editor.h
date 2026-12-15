@@ -2,15 +2,15 @@
 
 #include <Rose/Observable.h>
 
-#include <glad.h>
+#include <glad/glad.h>
 
-#include <imgui/imgui.h>
-#include <imgui/imgui_internal.h>
-#include <imgui/imgui_impl_glfw.h>
-#include <imgui/imgui_impl_opengl3.h>
+#include <imgui.h>
+#include <imgui_internal.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
 
-#include <glm/glm/glm.hpp>
-#include <rose/cpp/src/Rose/Property/BooleanProperty.h>
+#include <glm/glm.hpp>
+#include <Rose/Property/BooleanProperty.h>
 #include <Engine/EngineInternal/Settings.h>
 #include "EditorStyle.h"
 
@@ -44,17 +44,10 @@ class Editor {
         
         void renderInfoWindow();
 
-        void renderSceneWindow(const std::string & name, float texWidth, float texHeight, GLuint texture, ImGuiSizeCallback custom_callback = NULL);
+        void renderSceneWindow(const std::string & name, float texWidth, float texHeight, GLuint texture,
+                               const std::shared_ptr<Observable<glm::vec2>> & sizeProperty);
 
         void ToggleButton(const char * str_id, const std::shared_ptr<Observable<bool>> & property);
-
-        static void on_scene_left_resize(ImGuiSizeCallbackData * data);
-
-        static void on_scene_right_resize(ImGuiSizeCallbackData * data);
-
-        void OnSceneLeftResize(const ImVec2 & size);
-
-        void OnSceneRightResize(const ImVec2 & size);
 
         void renderFrame(std::shared_ptr<Window> & window, double widths[], double heights[], GLuint textures[]);
 

@@ -1,5 +1,6 @@
-#include <bullet3/examples/ThirdPartyLibs/BussIK/MathMisc.h>
 #include "PhysicsEngine.h"
+
+#include <numbers>
 
 PhysicsEngine::PhysicsEngine() {
     init();
@@ -191,13 +192,13 @@ btVector3 PhysicsEngine::quatToEuler(const btQuaternion & q1) {
 
     if (test > 0.499) { // singularity at north pole
         heading = 2 * atan2(q1.getX(), q1.getW());
-        attitude = PI / 2;
+        attitude = std::numbers::pi_v<float> / 2;
         bank = 0;
         return btVector3(0, 0, 0);
     }
     if (test < -0.499) { // singularity at south pole
         heading = -2 * atan2(q1.getX(), q1.getW());
-        attitude = -PI / 2;
+        attitude = -std::numbers::pi_v<float> / 2;
         bank = 0;
         return btVector3(0, 0, 0);
     }

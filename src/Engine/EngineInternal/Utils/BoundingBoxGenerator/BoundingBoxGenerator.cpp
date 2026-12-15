@@ -49,9 +49,6 @@ std::shared_ptr<BoundingBoxObject> BoundingBoxGenerator::calculateBoundingBox(co
     b.size = glm::vec3(std::abs(maxX - minX), std::abs(maxY - minY), std::abs(maxZ - minZ));
     b.center = glm::vec3(minX + (maxX - minX) / 2.0f, minY + (maxY - minY) / 2.0f, minZ + (maxZ - minZ) / 2.0f);
 
-    glm::vec3 max = glm::vec3(maxX, maxY, maxZ);
-    glm::vec3 min = glm::vec3(minX, minY, minZ);
-
 
     auto cubeMesh = std::make_shared<MeshComponent>();
     cubeMesh->meshType = CUBE;

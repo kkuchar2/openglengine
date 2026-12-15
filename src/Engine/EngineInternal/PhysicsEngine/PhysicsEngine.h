@@ -3,8 +3,8 @@
 #include <memory>
 #include <iostream>
 
-#include <bullet3/src/BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
-#include <bullet3/src/BulletCollision/CollisionDispatch/btCollisionDispatcher.h>
+#include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+#include <BulletCollision/CollisionDispatch/btCollisionDispatcher.h>
 #include <Engine/EngineInternal/Scene/Transform.h>
 
 #include "btBulletDynamicsCommon.h"

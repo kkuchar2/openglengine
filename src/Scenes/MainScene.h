@@ -39,25 +39,25 @@ std::shared_ptr<Scene> mainScene() {
     surfaceMeshRenderer->color = glm::vec4(1.0, 1.0, 1.0f, 1.0f);
 
     bunnyMesh->meshType = RESOURCE;
-    bunnyMesh->path = "../resources/models/bunny.obj";
+    bunnyMesh->path = "resources/models/bunny.obj";
     bunnyMeshRenderer->shaderType = PHONG;
     bunnyMeshRenderer->color = glm::vec4(1.0, 1.0, 1.0f, 1.0f);
     bunnyMeshRenderer->instanced = true;
 
     suzanneMesh->meshType = RESOURCE;
-    suzanneMesh->path = "../resources/models/suzanne.obj";
+    suzanneMesh->path = "resources/models/suzanne.obj";
     suzanneMeshRenderer->shaderType = PHONG;
     suzanneMeshRenderer->color = glm::vec4(1.0, 1.0, 1.0f, 1.0f);
     suzanneMeshRenderer->instanced = true;
 
     teapotMesh->meshType = RESOURCE;
-    teapotMesh->path = "../resources/models/teapot.obj";
+    teapotMesh->path = "resources/models/teapot.obj";
     teapotMeshRenderer->shaderType = PHONG;
     teapotMeshRenderer->color = glm::vec4(1.0, 1.0, 1.0f, 1.0f);
     teapotMeshRenderer->instanced = true;
 
     lampMesh->meshType = RESOURCE;
-    lampMesh->path = "../resources/models/sphere.obj";
+    lampMesh->path = "resources/models/sphere.obj";
     lampMeshRenderer->shaderType = AMBIENT;
     lampMeshRenderer->color = glm::vec4(1.0, 1.0, 1.0f, 1.0f);
     lampMeshRenderer->instanced = true;

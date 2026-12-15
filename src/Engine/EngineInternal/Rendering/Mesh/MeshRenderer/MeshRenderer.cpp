@@ -209,7 +209,7 @@ void MeshRenderer::UpdateColorVectors() {
 
     usedColorVectors.clear();
 
-    for (int i = 0; i < usedMeshIndexes.size(); i++) {
+    for (std::size_t i = 0; i < usedMeshIndexes.size(); i++) {
         usedColorVectors.push_back(colorVectors[usedMeshIndexes[i]]);
     }
 
@@ -279,4 +279,5 @@ std::string MeshRenderer::getShaderTypeStr() {
         case TEXTURE_CUBE: return "texture_cube";
         case MANDELBROT: return "mandelbrot";
     }
+    return "unknown";
 }

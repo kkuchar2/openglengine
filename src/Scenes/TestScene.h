@@ -9,10 +9,10 @@ std::shared_ptr<Scene> testScene() {
 
     std::shared_ptr<glm::vec3> lightPos = std::make_shared<glm::vec3>(-1.2f, 10.0f, 2.0f);
 
-    auto diffuseShader = std::make_shared<Shader>("../resources/shaders/DiffuseInstanced.vert", "../resources/shaders/DiffuseInstanced.frag");
-    auto colorShader = std::make_shared<Shader>("../resources/shaders/ColorInstanced.vert", "../resources/shaders/ColorInstanced.frag");
+    auto diffuseShader = std::make_shared<Shader>("resources/shaders/DiffuseInstanced.vert", "resources/shaders/DiffuseInstanced.frag");
+    auto colorShader = std::make_shared<Shader>("resources/shaders/ColorInstanced.vert", "resources/shaders/ColorInstanced.frag");
 
-    std::shared_ptr<Mesh> lampMesh = std::make_shared<Mesh>("../resources/models/sphere.obj");
+    std::shared_ptr<Mesh> lampMesh = std::make_shared<Mesh>("resources/models/sphere.obj");
     lampMesh->shader = colorShader;
     lampMesh->shaderInit = [lightPos](std::shared_ptr<Shader> & shader) {
         shader->setglm::vec4("color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
