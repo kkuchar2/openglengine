@@ -17,7 +17,7 @@
   <h3 align="center">openglengine</h3>
 
   <p align="center">
-    Project as integration of OpenGL rendering system into graphical user interface. Used for testing, learning and experimentation.
+    A small OpenGL engine: ECS scene, instanced renderer, Jolt physics and an ImGui editor. A starting point for experiments.
     <br />
     <br />
     <a href="https://github.com/kkuchar2/openglengine/issues">Report Bug</a>
@@ -34,6 +34,8 @@
 * [Features](#features)
 * [Getting Started](#getting-started)
 * [Controls](#controls)
+* [Using the Engine](#using-the-engine)
+* [Architecture](#architecture)
 * [Project Layout](#project-layout)
 * [Contributing](#contributing)
 * [Screenshots](#screenshots)
@@ -41,10 +43,15 @@
 
 ## Features
 
-* OpenGL 4.6 renderer with instanced rendering and frustum culling
-* Two side-by-side scene views rendered to framebuffers inside a docking [Dear ImGui](https://github.com/ocornut/imgui) editor
-* Phong / ambient / textured / grid / Mandelbrot shaders, skybox, OBJ model loading
-* [Bullet](https://github.com/bulletphysics/bullet3) physics integration
+* **ECS scene** built on [EnTT](https://github.com/skypjack/entt): entities are IDs, components are plain structs
+* **Instanced renderer** (OpenGL 4.5 core, DSA): everything sharing a mesh + material is drawn in one call;
+  per-view frustum culling, skybox, infinite grid, wireframe / normals / bounding-box debug views
+* **Physics** with [Jolt](https://github.com/jrouwe/JoltPhysics), stepped at a fixed 60 Hz
+* **Editor** using docking [Dear ImGui](https://github.com/ocornut/imgui): two viewports (perspective + orthographic top),
+  hierarchy, inspector, render settings, stats, scene switcher
+* **Assets**: OBJ models, textures, cubemaps and shaders loaded once and cached; paths resolved next to the executable
+* RAII wrappers for every OpenGL object, GL debug output in Debug builds, [spdlog](https://github.com/gabime/spdlog) logging
+* Unit tests ([doctest](https://github.com/doctest/doctest)) and CI on Linux and Windows
 
 <!-- GETTING STARTED -->
 ## Getting Started
@@ -53,7 +60,7 @@
 
 * CMake 3.25+
 * A C++20 compiler (GCC 11+, Clang 14+, MSVC 2022)
-* A GPU/driver with OpenGL 4.6 support
+* A GPU/driver with OpenGL 4.5 support
 * On Linux, X11/Wayland development headers for GLFW:
 
   ```sh
@@ -62,12 +69,10 @@
       libwayland-dev libxkbcommon-dev wayland-protocols
   ```
 
-All third-party libraries (GLFW, GLM, Bullet, Dear ImGui, stb_image, tinyobjloader, Rose)
-are downloaded automatically by CMake at configure time, pinned to exact versions in
-[`cmake/Dependencies.cmake`](cmake/Dependencies.cmake). The first configure needs network
-access and takes a while (Bullet is large).
+All third-party libraries are downloaded by CMake at configure time and pinned to exact versions in
+[`cmake/Dependencies.cmake`](cmake/Dependencies.cmake). The first configure needs network access.
 
-### Build
+### Build, test, run
 
 ```sh
 git clone https://github.com/kkuchar2/openglengine
@@ -75,40 +80,97 @@ cd openglengine
 
 cmake --preset release
 cmake --build --preset release -j
+ctest --preset release
+
+./build/release/sandbox/sandbox
 ```
 
-Use the `debug` preset for a debug build. Without presets:
+Use the `debug` presets for a debug build (enables the OpenGL debug context). CMake options:
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-```
-
-### Run
-
-Resources are copied next to the executable, run it from its directory:
-
-```sh
-cd build/release
-./opengl
-```
-
-You should see a split view of rotating, colorful instanced cubes.
+| Option | Default | Description |
+|---|---|---|
+| `ENGINE_BUILD_TESTS` | `ON` (top level) | Build the unit tests |
+| `ENGINE_WARNINGS_AS_ERRORS` | `OFF` | Treat compiler warnings as errors (CI turns it on for Linux) |
 
 ## Controls
 
-* Hold **right mouse button** and move the mouse to look around
-* **W A S D** to move the camera
-* Hold **left Shift** to move faster
+Inside a viewport:
+
+* Hold **right mouse button** and move the mouse to look around (perspective) or pan (top view)
+* While holding it: **W A S D** move, **Q / E** down / up, **Shift** faster, **Ctrl** slower
+* **Mouse wheel**: movement speed (perspective) or zoom (top view)
+
+Pick demo scenes from **Settings → Scene**. Select an entity in **Hierarchy** to edit it in **Inspector**.
+
+## Using the Engine
+
+An application registers scenes; each scene is built from entities with components:
+
+```cpp
+#include <engine/assets/AssetManager.h>
+#include <engine/core/Application.h>
+#include <engine/core/Log.h>
+#include <engine/render/Material.h>
+
+void myScene(engine::Scene& scene, engine::AssetManager& assets) {
+    auto material = std::make_shared<engine::Material>();
+    material->shader = assets.shader("lit");
+
+    engine::Transform transform;
+    transform.position = {0.0f, 2.0f, 0.0f};
+
+    const auto cube = scene.create("Cube", transform);
+    scene.registry().emplace<engine::MeshRenderer>(cube, assets.cube(), material);
+    scene.registry().emplace<engine::Spin>(cube);
+    scene.registry().emplace<engine::RigidBody>(cube);   // falls under gravity
+}
+
+int main() {
+    engine::log::init();
+    engine::Application app;
+    app.addScene("My scene", myScene);
+    app.run();
+}
+```
+
+See [`sandbox/src/Demos.cpp`](sandbox/src/Demos.cpp) for more.
+
+## Architecture
+
+The engine is a frame loop, so state is **pulled, not pushed**: nothing subscribes to anything.
+
+```
+poll input → editor UI → camera controllers → physics (fixed step) → systems → render views → present
+```
+
+* **Input** is a polled snapshot (`isKeyDown`, `mouseDelta`, ...) queried by whoever needs it.
+* **Settings** are plain structs (`RenderSettings`); ImGui edits them in place and the renderer reads them every frame.
+* **Scene** is an EnTT registry. Systems are free functions over component views (`systems::updateSpin`).
+* **Renderer** gathers `Transform + MeshRenderer` once per frame into batches keyed by (mesh, material),
+  then for each view culls against the frustum and issues one instanced draw per batch.
+  Per-entity color goes through an instance attribute, so different colors still batch together.
+* **PhysicsWorld** mirrors `RigidBody` components: `sync()` creates/removes Jolt bodies, `step()` simulates,
+  `writeBack()` copies dynamic poses into `Transform`. Jolt is hidden behind a pimpl.
+* **Viewport** = camera + controller + framebuffer. The editor shows each framebuffer as a docked panel.
 
 ## Project Layout
 
 ```
-src/Engine/            engine core: window, input, rendering, scene graph, physics, editor
-src/Scenes/            example scenes
-resources/             shaders, models and textures (copied to the build dir)
-external/glad/         generated OpenGL loader
-cmake/                 dependency definitions
+engine/src/engine/
+  core/       Application (main loop), logging, paths
+  platform/   Window (GLFW + GL context), polled Input
+  gfx/        RAII OpenGL objects: Buffer, Texture, Framebuffer, ShaderProgram, debug output
+  math/       Aabb, Frustum
+  render/     MeshData, primitives, Mesh, Material, Camera, CameraController, Renderer, Viewport
+  assets/     AssetManager (cached loading), OBJ loader
+  scene/      Scene, components, systems
+  physics/    PhysicsWorld (Jolt)
+  editor/     ImGui editor, style, widgets
+sandbox/      demo application and scenes
+tests/        unit tests
+resources/    shaders, models, textures (copied next to the executable)
+external/     generated OpenGL loader (glad)
+cmake/        dependency pins and warning flags
 ```
 
 ## Contributing

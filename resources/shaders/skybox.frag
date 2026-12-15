@@ -1,0 +1,11 @@
+#version 450 core
+
+in vec3 v_Direction;
+
+layout(binding = 0) uniform samplerCube u_Skybox;
+
+out vec4 o_Color;
+
+void main() {
+    o_Color = texture(u_Skybox, v_Direction);
+}

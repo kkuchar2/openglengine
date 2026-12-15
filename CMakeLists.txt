@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.25...4.2)
 
 project(openglengine
-    VERSION 0.2.0
-    DESCRIPTION "OpenGL rendering playground with an ImGui editor"
+    VERSION 0.3.0
+    DESCRIPTION "A small OpenGL engine: ECS scene, instanced renderer, Jolt physics and an ImGui editor"
     LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -11,51 +11,16 @@ endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(ENGINE_BUILD_TESTS "Build the engine unit tests" ${PROJECT_IS_TOP_LEVEL})
+option(ENGINE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+include(cmake/CompilerWarnings.cmake)
 include(cmake/Dependencies.cmake)
 
-# --- Engine executable ---------------------------------------------------------
+add_subdirectory(engine)
+add_subdirectory(sandbox)
 
-file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
-
-add_executable(opengl ${ENGINE_SOURCES})
-
-target_compile_features(opengl PRIVATE cxx_std_20)
-set_target_properties(opengl PROPERTIES CXX_EXTENSIONS OFF)
-
-# GLAD provides the GL declarations; stop GLFW from pulling in system GL headers.
-target_compile_definitions(opengl PRIVATE
-    GLFW_INCLUDE_NONE
-    GLM_ENABLE_EXPERIMENTAL)  # engine uses glm/gtx (quaternion, string_cast, ...)
-
-target_include_directories(opengl PRIVATE
-    src
-    src/Engine/EngineInternal
-    src/Engine/EngineInternal/Utils
-    src/Engine/EngineInternal/Rendering)
-
-target_link_libraries(opengl PRIVATE
-    glad
-    glfw
-    glm::glm
-    imgui
-    bullet
-    stb
-    tinyobjloader
-    rose)
-
-if(MSVC)
-    target_compile_options(opengl PRIVATE /W4 /permissive-)
-else()
-    # Many engine callbacks intentionally ignore some of their arguments.
-    target_compile_options(opengl PRIVATE -Wall -Wextra -Wno-unused-parameter)
+if(ENGINE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
-
-# --- Runtime resources -----------------------------------------------------------
-# Shaders, models and textures are looked up relative to the working directory as
-# "resources/...". Copy them next to the executable after every build.
-
-add_custom_command(TARGET opengl POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${PROJECT_SOURCE_DIR}/resources
-            $<TARGET_FILE_DIR:opengl>/resources
-    COMMENT "Copying resources next to the executable")
