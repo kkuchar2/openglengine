@@ -15,6 +15,12 @@ public:
     /// Creates an immutable buffer initialised with `bytes`.
     static Buffer immutable(std::span<const std::byte> bytes);
 
+    /// Creates GPU-only storage of `size` bytes (e.g. for compute shaders). Contents start undefined.
+    static Buffer storage(std::size_t size);
+
+    /// Binds the whole buffer to an indexed target such as GL_SHADER_STORAGE_BUFFER.
+    void bindBase(GLenum target, GLuint index) const { glBindBufferBase(target, index, m_handle.get()); }
+
     /// Replaces the contents, reallocating (orphaning) the storage when it grows.
     void upload(std::span<const std::byte> bytes);
 

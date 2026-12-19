@@ -2,6 +2,7 @@
 
 #include <engine/assets/AssetManager.h>
 #include <engine/render/Material.h>
+#include <engine/render/ParticleSystem.h>
 #include <engine/render/Primitives.h>
 #include <engine/scene/Scene.h>
 
@@ -210,6 +211,20 @@ void models(Scene& scene, AssetManager& assets) {
         const auto entity = scene.create("Light", transform);
         registry.emplace<MeshRenderer>(entity, assets.sphere(), makeMaterial(assets.shader("unlit"), glm::vec4(1.0f, 0.95f, 0.7f, 1.0f)));
     }
+}
+
+void particles(Scene& scene, AssetManager& assets) {
+    // Dark, empty stage so the additive glow reads well.
+    scene.environment.clearColor = {0.01f, 0.01f, 0.02f};
+    scene.initialView = {
+        .position = {0.0f, 55.0f, 140.0f}, .target = {0.0f, 0.0f, 0.0f}, .topViewHeight = 200.0f, .singleView = true};
+
+    const auto entity = scene.create("Particles");
+    scene.registry().emplace<ParticleEmitter>(entity, std::make_shared<ParticleSystem>(assets, 1'000'000));
+}
+
+void shaderPlayground(Scene& scene, AssetManager& /*assets*/) {
+    scene.initialView.shaderPlayground = true;
 }
 
 } // namespace demos

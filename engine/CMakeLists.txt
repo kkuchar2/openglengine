@@ -6,6 +6,8 @@ add_library(engine STATIC
     src/engine/core/Paths.cpp
     src/engine/editor/Editor.cpp
     src/engine/editor/EditorStyle.cpp
+    src/engine/editor/ShaderPlayground.cpp
+    src/engine/editor/ViewGizmo.cpp
     src/engine/editor/Widgets.cpp
     src/engine/gfx/Buffer.cpp
     src/engine/gfx/Framebuffer.cpp
@@ -19,6 +21,7 @@ add_library(engine STATIC
     src/engine/render/CameraController.cpp
     src/engine/render/Mesh.cpp
     src/engine/render/MeshData.cpp
+    src/engine/render/ParticleSystem.cpp
     src/engine/render/Primitives.cpp
     src/engine/render/Renderer.cpp
     src/engine/scene/Scene.cpp

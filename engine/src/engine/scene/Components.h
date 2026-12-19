@@ -10,6 +10,7 @@
 namespace engine {
 
 class Mesh;
+class ParticleSystem;
 struct Material;
 
 struct Name {
@@ -65,6 +66,11 @@ struct RigidBody {
     float restitution = 0.2f;
 
     std::uint32_t bodyId = kInvalidBody;
+};
+
+/// GPU particle cloud drawn at the entity's position. The system is simulated once per frame.
+struct ParticleEmitter {
+    std::shared_ptr<ParticleSystem> system;
 };
 
 } // namespace engine

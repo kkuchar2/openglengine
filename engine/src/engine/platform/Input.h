@@ -11,8 +11,9 @@ enum class Key : int {
     Space = 32,
     A = 65, D = 68, E = 69, F = 70, Q = 81, S = 83, W = 87,
     Escape = 256,
-    LeftShift = 340,
-    LeftControl = 341,
+    Right = 262, Left = 263, Down = 264, Up = 265, PageUp = 266, PageDown = 267,
+    LeftShift = 340, LeftControl = 341, LeftAlt = 342,
+    RightShift = 344, RightControl = 345, RightAlt = 346,
 };
 
 enum class MouseButton : int { Left = 0, Right = 1, Middle = 2 };
@@ -35,6 +36,8 @@ public:
 
     // Called by Window.
     void newFrame();
+    /// Forget the last cursor position, so a cursor jump (e.g. capture/release) is not a delta.
+    void resetMouseTracking() { m_hasMousePosition = false; }
     void onKey(int key, int action);
     void onMouseButton(int button, int action);
     void onCursorMoved(double x, double y);

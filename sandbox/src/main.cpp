@@ -16,6 +16,8 @@ int main() {
         app.addScene("Instancing (64k cubes)", demos::instancing);
         app.addScene("Physics (Jolt)", demos::physics);
         app.addScene("Models & materials", demos::models);
+        app.addScene("GPU particles (1M)", demos::particles);
+        app.addScene("Shader playground", demos::shaderPlayground);
         app.run();
     } catch (const std::exception& error) {
         spdlog::critical("{}", error.what());

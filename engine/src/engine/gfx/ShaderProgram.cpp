@@ -22,8 +22,7 @@ std::string readFile(const std::filesystem::path& path) {
     return contents.str();
 }
 
-GlHandle<ShaderDeleter> compile(GLenum stage, const std::filesystem::path& path) {
-    const std::string source = readFile(path);
+GlHandle<ShaderDeleter> compileSource(GLenum stage, const std::string& source, const std::string& label) {
     const char* text = source.c_str();
 
     GlHandle<ShaderDeleter> shader(glCreateShader(stage));
@@ -37,9 +36,13 @@ GlHandle<ShaderDeleter> compile(GLenum stage, const std::filesystem::path& path)
         glGetShaderiv(shader.get(), GL_INFO_LOG_LENGTH, &length);
         std::string log(static_cast<std::size_t>(std::max(length, 1)), '\0');
         glGetShaderInfoLog(shader.get(), length, nullptr, log.data());
-        throw std::runtime_error("Failed to compile '" + path.string() + "':\n" + log);
+        throw std::runtime_error("Failed to compile '" + label + "':\n" + log);
     }
     return shader;
+}
+
+GlHandle<ShaderDeleter> compile(GLenum stage, const std::filesystem::path& path) {
+    return compileSource(stage, readFile(path), path.string());
 }
 
 } // namespace
@@ -48,13 +51,38 @@ ShaderProgram::ShaderProgram(const std::filesystem::path& vertexPath, const std:
     : m_name(vertexPath.stem().string() + "/" + fragmentPath.stem().string()) {
     const auto vertex = compile(GL_VERTEX_SHADER, vertexPath);
     const auto fragment = compile(GL_FRAGMENT_SHADER, fragmentPath);
+    link({vertex.get(), fragment.get()});
+}
 
+ShaderProgram::ShaderProgram(const std::filesystem::path& computePath) : m_name(computePath.stem().string()) {
+    const auto compute = compile(GL_COMPUTE_SHADER, computePath);
+    link({compute.get()});
+}
+
+ShaderProgram ShaderProgram::fromSource(std::string name, const std::string& vertexSource,
+                                        const std::string& fragmentSource) {
+    ShaderProgram program;
+    program.m_name = std::move(name);
+    const auto vertex = compileSource(GL_VERTEX_SHADER, vertexSource, program.m_name + " (vertex)");
+    const auto fragment = compileSource(GL_FRAGMENT_SHADER, fragmentSource, program.m_name + " (fragment)");
+    program.link({vertex.get(), fragment.get()});
+    return program;
+}
+
+void ShaderProgram::dispatch(std::uint32_t invocations, std::uint32_t localSize) const {
+    use();
+    glDispatchCompute((invocations + localSize - 1) / localSize, 1, 1);
+}
+
+void ShaderProgram::link(std::initializer_list<GLuint> shaders) {
     m_program.reset(glCreateProgram());
-    glAttachShader(m_program.get(), vertex.get());
-    glAttachShader(m_program.get(), fragment.get());
+    for (const GLuint shader : shaders) {
+        glAttachShader(m_program.get(), shader);
+    }
     glLinkProgram(m_program.get());
-    glDetachShader(m_program.get(), vertex.get());
-    glDetachShader(m_program.get(), fragment.get());
+    for (const GLuint shader : shaders) {
+        glDetachShader(m_program.get(), shader);
+    }
 
     GLint ok = GL_FALSE;
     glGetProgramiv(m_program.get(), GL_LINK_STATUS, &ok);
@@ -81,6 +109,10 @@ GLint ShaderProgram::location(std::string_view name) const {
 
 void ShaderProgram::set(std::string_view name, int value) const {
     glProgramUniform1i(id(), location(name), value);
+}
+
+void ShaderProgram::set(std::string_view name, std::uint32_t value) const {
+    glProgramUniform1ui(m_program.get(), location(name), value);
 }
 
 void ShaderProgram::set(std::string_view name, bool value) const {

@@ -35,6 +35,9 @@ public:
     void swapBuffers();
 
     void setVSync(bool enabled);
+
+    /// Hides and locks the cursor (unbounded mouse deltas), e.g. while dragging a camera.
+    void setCursorCaptured(bool captured);
     [[nodiscard]] bool vsync() const { return m_vsync; }
 
     [[nodiscard]] glm::ivec2 framebufferSize() const;
@@ -50,6 +53,7 @@ private:
     GLFWwindow* m_window = nullptr;
     Input m_input;
     bool m_vsync = true;
+    bool m_cursorCaptured = false;
 };
 
 } // namespace engine

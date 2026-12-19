@@ -102,6 +102,18 @@ void Window::swapBuffers() {
     glfwSwapBuffers(m_window);
 }
 
+void Window::setCursorCaptured(bool captured) {
+    if (captured == m_cursorCaptured) {
+        return;
+    }
+    m_cursorCaptured = captured;
+    glfwSetInputMode(m_window, GLFW_CURSOR, captured ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+    if (glfwRawMouseMotionSupported() == GLFW_TRUE) {
+        glfwSetInputMode(m_window, GLFW_RAW_MOUSE_MOTION, captured ? GLFW_TRUE : GLFW_FALSE);
+    }
+    m_input.resetMouseTracking();
+}
+
 void Window::setVSync(bool enabled) {
     m_vsync = enabled;
     glfwSwapInterval(enabled ? 1 : 0);

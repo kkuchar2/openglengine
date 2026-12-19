@@ -23,6 +23,8 @@ public:
     /// shaders/<vertex>.vert + shaders/<fragment>.frag
     std::shared_ptr<gfx::ShaderProgram> shader(const std::string& vertex, const std::string& fragment);
     std::shared_ptr<gfx::ShaderProgram> shader(const std::string& name) { return shader(name, name); }
+    /// shaders/<name>.comp
+    std::shared_ptr<gfx::ShaderProgram> computeShader(const std::string& name);
 
     std::shared_ptr<gfx::Texture> texture(const std::filesystem::path& relative);
 

@@ -2,6 +2,7 @@
 
 #include "engine/assets/AssetManager.h"
 #include "engine/math/Frustum.h"
+#include "engine/render/ParticleSystem.h"
 #include "engine/scene/Scene.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -176,14 +177,15 @@ RenderStats Renderer::render(const Scene& scene, const Camera& camera, gfx::Fram
     }
 
     // Skybox: drawn after opaque geometry at maximum depth so it only fills empty pixels.
-    // The "at infinity" trick needs a perspective projection, so ortho views skip it.
-    if (settings.showSkybox && scene.environment.skybox && camera.projection == Projection::Perspective) {
+    // It only uses the view rotation; orthographic views borrow a perspective projection
+    // so they still get a backdrop.
+    if (settings.showSkybox && scene.environment.skybox) {
         glDepthFunc(GL_LEQUAL);
         glDepthMask(GL_FALSE);
         glDisable(GL_CULL_FACE);
         m_skyboxShader->use();
         m_skyboxShader->set("u_View", camera.view());
-        m_skyboxShader->set("u_Projection", camera.projectionMatrix());
+        m_skyboxShader->set("u_Projection", glm::perspective(glm::radians(camera.fovY), camera.aspect, 0.1f, 10.0f));
         scene.environment.skybox->bind(0);
         m_cube->bindInstances(m_instanceBuffer, skyboxInstance);
         m_cube->drawInstanced(1);
@@ -207,6 +209,16 @@ RenderStats Renderer::render(const Scene& scene, const Camera& camera, gfx::Fram
         m_plane->bindInstances(m_instanceBuffer, gridInstance);
         m_plane->drawInstanced(1);
         ++stats.drawCalls;
+    }
+
+    // GPU particles: additive, so draw order between particles does not matter.
+    glBlendFunc(GL_ONE, GL_ONE);
+    for (auto [entity, transform, emitter] : scene.registry().view<const Transform, const ParticleEmitter>().each()) {
+        if (emitter.system) {
+            emitter.system->draw(camera, transform.position);
+            stats.particles += emitter.system->count();
+            ++stats.drawCalls;
+        }
     }
 
     glDepthMask(GL_TRUE);

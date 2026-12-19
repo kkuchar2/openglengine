@@ -24,6 +24,8 @@ struct InitialView {
     glm::vec3 position{0.0f, 12.0f, 45.0f};
     glm::vec3 target{0.0f};
     float topViewHeight = 70.0f; ///< Visible height of the orthographic top view.
+    bool singleView = false;     ///< Only open the main viewport for this scene.
+    bool shaderPlayground = false; ///< Show the shader playground in place of the 3D viewports.
 };
 
 /// A world of entities. Components are plain structs stored in an EnTT registry.

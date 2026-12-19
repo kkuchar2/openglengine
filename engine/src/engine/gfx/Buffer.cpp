@@ -15,6 +15,13 @@ Buffer Buffer::immutable(std::span<const std::byte> bytes) {
     return buffer;
 }
 
+Buffer Buffer::storage(std::size_t size) {
+    Buffer buffer;
+    glNamedBufferStorage(buffer.id(), static_cast<GLsizeiptr>(size), nullptr, 0);
+    buffer.m_capacity = size;
+    return buffer;
+}
+
 void Buffer::upload(std::span<const std::byte> bytes) {
     if (bytes.empty()) {
         return;

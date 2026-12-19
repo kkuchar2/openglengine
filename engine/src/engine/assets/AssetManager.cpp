@@ -42,6 +42,11 @@ std::shared_ptr<gfx::ShaderProgram> AssetManager::shader(const std::string& vert
     });
 }
 
+std::shared_ptr<gfx::ShaderProgram> AssetManager::computeShader(const std::string& name) {
+    return cached(m_shaders, "compute|" + name,
+                  [&] { return std::make_shared<gfx::ShaderProgram>(resolve("shaders/" + name + ".comp")); });
+}
+
 std::shared_ptr<gfx::Texture> AssetManager::texture(const std::filesystem::path& relative) {
     return cached(m_textures, relative.generic_string(),
                   [&] { return std::make_shared<gfx::Texture>(gfx::Texture::fromFile(resolve(relative))); });

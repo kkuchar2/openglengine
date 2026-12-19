@@ -1,6 +1,7 @@
 add_executable(engine_tests
     main.cpp
     BoundsTests.cpp
+    CameraControllerTests.cpp
     CameraTests.cpp
     FrustumTests.cpp
     MeshDataTests.cpp

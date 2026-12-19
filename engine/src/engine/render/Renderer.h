@@ -29,6 +29,7 @@ struct RenderStats {
     std::uint32_t drawCalls = 0;
     std::uint32_t instances = 0;
     std::uint32_t culled = 0;
+    std::uint32_t particles = 0;
 };
 
 /// Draws a scene from a camera into a framebuffer.

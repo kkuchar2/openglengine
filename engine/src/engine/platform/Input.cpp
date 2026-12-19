@@ -7,6 +7,9 @@ namespace engine {
 static_assert(static_cast<int>(Key::W) == GLFW_KEY_W);
 static_assert(static_cast<int>(Key::Escape) == GLFW_KEY_ESCAPE);
 static_assert(static_cast<int>(Key::LeftShift) == GLFW_KEY_LEFT_SHIFT);
+static_assert(static_cast<int>(Key::RightAlt) == GLFW_KEY_RIGHT_ALT);
+static_assert(static_cast<int>(Key::PageDown) == GLFW_KEY_PAGE_DOWN);
+static_assert(static_cast<int>(MouseButton::Middle) == GLFW_MOUSE_BUTTON_MIDDLE);
 static_assert(static_cast<int>(MouseButton::Right) == GLFW_MOUSE_BUTTON_RIGHT);
 
 namespace {

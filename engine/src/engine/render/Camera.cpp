@@ -8,7 +8,6 @@ namespace engine {
 
 namespace {
 constexpr glm::vec3 kWorldUp{0.0f, 1.0f, 0.0f};
-constexpr float kMaxPitch = 89.5f;
 } // namespace
 
 glm::vec3 Camera::forward() const {
@@ -33,7 +32,7 @@ glm::mat4 Camera::projectionMatrix() const {
     if (projection == Projection::Orthographic) {
         const float halfHeight = orthoHeight * 0.5f;
         const float halfWidth = halfHeight * aspect;
-        return glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, nearPlane, farPlane);
+        return glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, -farPlane, farPlane);
     }
     return glm::perspective(glm::radians(fovY), aspect, nearPlane, farPlane);
 }
@@ -44,7 +43,7 @@ void Camera::lookAt(const glm::vec3& target) {
         return;
     }
     const glm::vec3 d = glm::normalize(direction);
-    pitch = glm::clamp(glm::degrees(std::asin(glm::clamp(d.y, -1.0f, 1.0f))), -kMaxPitch, kMaxPitch);
+    pitch = glm::clamp(glm::degrees(std::asin(glm::clamp(d.y, -1.0f, 1.0f))), -Camera::kMaxPitch, Camera::kMaxPitch);
     yaw = glm::degrees(std::atan2(d.x, -d.z));
 }
 

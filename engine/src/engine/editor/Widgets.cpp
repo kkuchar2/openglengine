@@ -41,4 +41,31 @@ bool toggle(const char* label, bool* value) {
     return clicked;
 }
 
+float numberFieldWidth() {
+    return std::min(ImGui::GetFontSize() * 5.5f, ImGui::CalcItemWidth() * 0.4f);
+}
+
+bool sliderInput(const char* label, float* value, float min, float max, float hardMin, float hardMax,
+                 const char* format, ImGuiSliderFlags flags) {
+    const float total = ImGui::CalcItemWidth();
+    const float field = numberFieldWidth();
+    const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+
+    ImGui::PushID(label);
+    ImGui::SetNextItemWidth(total - field - spacing);
+    bool changed = ImGui::SliderFloat("##slider", value, min, max, format, flags);
+
+    ImGui::SameLine(0.0f, spacing);
+    ImGui::SetNextItemWidth(field);
+    if (ImGui::InputFloat("##value", value, 0.0f, 0.0f, format)) {
+        changed = true;
+    }
+    *value = std::clamp(*value, hardMin, hardMax);
+
+    ImGui::SameLine(0.0f, spacing);
+    ImGui::TextUnformatted(label);
+    ImGui::PopID();
+    return changed;
+}
+
 } // namespace engine::editor

@@ -47,8 +47,9 @@
 * **Instanced renderer** (OpenGL 4.5 core, DSA): everything sharing a mesh + material is drawn in one call;
   per-view frustum culling, skybox, infinite grid, wireframe / normals / bounding-box debug views
 * **Physics** with [Jolt](https://github.com/jrouwe/JoltPhysics), stepped at a fixed 60 Hz
-* **Editor** using docking [Dear ImGui](https://github.com/ocornut/imgui): two viewports (perspective + orthographic top),
-  hierarchy, inspector, render settings, stats, scene switcher
+* **Editor** using docking [Dear ImGui](https://github.com/ocornut/imgui): two scene viewports with editor-style
+  navigation and an orientation gizmo (axis snapping, perspective/orthographic switch), hierarchy, inspector,
+  render settings, stats, scene switcher
 * **Assets**: OBJ models, textures, cubemaps and shaders loaded once and cached; paths resolved next to the executable
 * RAII wrappers for every OpenGL object, GL debug output in Debug builds, [spdlog](https://github.com/gabime/spdlog) logging
 * Unit tests ([doctest](https://github.com/doctest/doctest)) and CI on Linux and Windows
@@ -103,11 +104,21 @@ Use the `debug` presets for a debug build (enables the OpenGL debug context). CM
 
 ## Controls
 
-Inside a viewport:
+Scene-view navigation works like Unity / Godot. Over a viewport:
 
-* Hold **right mouse button** and move the mouse to look around (perspective) or pan (top view)
-* While holding it: **W A S D** move, **Q / E** down / up, **Shift** faster, **Ctrl** slower
-* **Mouse wheel**: movement speed (perspective) or zoom (top view)
+| Input | Action |
+|---|---|
+| Right mouse drag | Look around; while held, **W A S D** fly, **Q / E** down / up, wheel changes fly speed |
+| **W A S D** / arrows, **Q / E** | Move (the last viewport under the mouse gets the keys) |
+| Shift / Ctrl | Move faster / slower |
+| Middle mouse drag | Pan |
+| Alt + left drag | Orbit around the pivot |
+| Alt + right drag, mouse wheel | Zoom towards the pivot |
+| **F**, or double-click in Hierarchy | Frame the selected entity |
+
+The gizmo in each viewport's top-right corner shows the camera orientation. Click an axis to look along it
+(green **Y** = top view, red **X** = right, blue **Z** = front, grey = opposite side). Click the centre square
+or the label under it to switch between **perspective** and **orthographic**; the framing is kept.
 
 Pick demo scenes from **Settings → Scene**. Select an entity in **Hierarchy** to edit it in **Inspector**.
 

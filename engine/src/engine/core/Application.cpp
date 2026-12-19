@@ -10,26 +10,17 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <stdexcept>
 
 namespace engine {
 
 namespace {
 
-Viewport makePerspectiveViewport() {
+Viewport makeViewport(std::string name, bool startTopDown) {
     Viewport viewport;
-    viewport.name = "Perspective";
-    return viewport;
-}
-
-Viewport makeTopViewport() {
-    Viewport viewport;
-    viewport.name = "Top";
-    viewport.camera.projection = Projection::Orthographic;
-    viewport.camera.position = {0.0f, 200.0f, 0.0f};
-    viewport.camera.pitch = -89.5f;
-    viewport.camera.orthoHeight = 70.0f;
-    viewport.camera.farPlane = 1000.0f;
+    viewport.name = std::move(name);
+    viewport.startTopDown = startTopDown;
     return viewport;
 }
 
@@ -41,8 +32,8 @@ Application::Application(const WindowConfig& config)
       m_renderer(std::make_unique<Renderer>(*m_assets)),
       m_physics(std::make_unique<PhysicsWorld>()),
       m_editor(std::make_unique<Editor>(m_window)) {
-    m_viewports.push_back(makePerspectiveViewport());
-    m_viewports.push_back(makeTopViewport());
+    m_viewports.push_back(makeViewport("Scene", false));
+    m_viewports.push_back(makeViewport("Top", true));
 }
 
 Application::~Application() {
@@ -69,15 +60,24 @@ void Application::loadScene(std::size_t index) {
     m_physics->sync(m_scene.registry());
     m_activeScene = index;
 
+    const InitialView& view = m_scene.initialView;
+    for (std::size_t i = 0; i < m_viewports.size(); ++i) {
+        m_viewports[i].open = !view.shaderPlayground && (i == 0 || !view.singleView);
+    }
     for (Viewport& viewport : m_viewports) {
         Camera& camera = viewport.camera;
-        if (camera.projection == Projection::Perspective) {
-            camera.position = m_scene.initialView.position;
-            camera.lookAt(m_scene.initialView.target);
+        if (viewport.startTopDown) {
+            camera.yaw = 0.0f;
+            camera.pitch = -Camera::kMaxPitch;
+            viewport.controller.setProjection(camera, Projection::Orthographic);
+            // Distance whose orthographic size matches the requested visible height.
+            const float distance = view.topViewHeight / (2.0f * std::tan(glm::radians(camera.fovY) * 0.5f));
+            viewport.controller.setPivot(camera, view.target, distance);
         } else {
-            const glm::vec3& target = m_scene.initialView.target;
-            camera.position = {target.x, camera.position.y, target.z};
-            camera.orthoHeight = m_scene.initialView.topViewHeight;
+            camera.position = view.position;
+            camera.lookAt(view.target);
+            viewport.controller.setProjection(camera, Projection::Perspective);
+            viewport.controller.setPivot(camera, view.target, glm::length(view.target - view.position));
         }
     }
 
@@ -125,14 +125,23 @@ void Application::frame(float dt, float time) {
         .activeScene = m_activeScene,
         .physicsPaused = m_physicsPaused,
         .frameSeconds = dt,
+        .shaderPlaygroundScene = m_scene.initialView.shaderPlayground,
         .requestedScene = std::nullopt,
     };
     m_editor->draw(context);
     m_pendingScene = context.requestedScene;
 
+    bool captureCursor = false;
     for (Viewport& viewport : m_viewports) {
-        viewport.controller.update(viewport.camera, m_window.input(), dt, viewport.hovered);
+        const ViewportInput input{
+            .hovered = viewport.hovered,
+            .keyboard = viewport.keyboard,
+            .heightPixels = static_cast<float>(viewport.framebuffer.size().y),
+        };
+        viewport.controller.update(viewport.camera, m_window.input(), dt, input);
+        captureCursor = captureCursor || viewport.controller.dragging();
     }
+    m_window.setCursorCaptured(captureCursor);
 
     // Physics runs at a fixed rate, independent of the frame rate.
     m_physics->sync(registry);
@@ -150,6 +159,7 @@ void Application::frame(float dt, float time) {
         m_physics->writeBack(registry);
         systems::updateSpin(registry, dt);
     }
+    systems::updateParticles(registry, dt);
 
     m_renderer->prepare(m_scene);
     for (Viewport& viewport : m_viewports) {
